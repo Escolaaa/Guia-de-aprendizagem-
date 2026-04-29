@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Guia de Aprendizagem</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .header-icon {
+            width: 64px;
+            height: 64px;
+            opacity: 0.2;
+            color: #2563eb;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            color: #111827;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #bfdbfe;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-row.three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-row.four {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-card {
+            background: white;
+            border: 2px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 24px;
+        }
+
+        .sidebar-card h3 {
+            font-size: 18px;
+            color: #111827;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-card p {
+            font-size: 13px;
+            color: #4b5563;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .preview-box {
+            background: #f3f4f6;
+            border-radius: 6px;
+            padding: 16px;
+            min-height: 300px;
+            border: 2px dashed #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .preview-content {
+            color: #9ca3af;
+        }
+
+        .preview-content svg {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            opacity: 0.5;
+        }
+
+        .preview-content p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* Hidden print section */
+        #printableGuide {
+            display: none;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container,
+            .controls,
+            .main-content,
+            .form-section,
+            .sidebar {
+                display: none;
+            }
+
+            #printableGuide {
+                display: block;
+            }
+        }
+
+        .pdf-content {
+            background: white;
+            padding: 0;
+            font-size: 10pt;
+            color: #111827;
+        }
+
+        .pdf-header {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .pdf-header img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .pdf-title {
+            text-align: center;
+            padding: 12px 24px;
+            font-size: 14pt;
+            font-weight: bold;
+        }
+
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        .pdf-table td,
+        .pdf-table th {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .pdf-table-header {
+            background-color: #fef08a;
+            font-weight: bold;
+        }
+
+        .pdf-content-cell {
+            min-height: 40px;
+            vertical-align: top;
+            white-space: pre-wrap;
+        }
+
+        .pdf-signature-box {
+            height: 60px;
+            border-top: 1px solid #333;
+            text-align: center;
+            font-size: 9pt;
+            font-weight: bold;
+            padding-top: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .form-row.three,
+            .form-row.four {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>Guia de Aprendizagem</h1>
+                <p>Sistema para preenchimento e exportação em PDF</p>
+            </div>
+            <svg class="header-icon" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M9 12h6m-6 4h6m2-15H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z"/>
+            </svg>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn-primary" onclick="exportPDF()">
+                <span>⬇️</span> Exportar PDF
+            </button>
+            <button class="btn-secondary" onclick="limparFormulario()">
+                Limpar Formulário
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <!-- Informações Básicas -->
+                <div class="card">
+                    <h2>Informações Básicas</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Professor(a)</label>
+                            <input type="text" id="professor" placeholder="Nome do professor">
+                        </div>
+                        <div class="form-group">
+                            <label>Componente Curricular</label>
+                            <input type="text" id="componente" placeholder="Ex: Robótica">
+                        </div>
+                    </div>
+                    <div class="form-row three">
+                        <div class="form-group">
+                            <label>Turma</label>
+                            <input type="text" id="turma" placeholder="Ex: 9B">
+                        </div>
+                        <div class="form-group">
+                            <label>Série</label>
+                            <input type="text" id="serie" placeholder="Ex: 9º ano">
+                        </div>
+                        <div class="form-group">
+                            <label>Bimestre/Ano</label>
+                            <input type="text" id="bimestre" placeholder="Ex: 1º/2024">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Justificativa -->
+                <div class="card">
+                    <h3>Justificativa</h3>
+                    <div class="form-group">
+                        <textarea id="justificativa" placeholder="Descreva a justificativa para este guia de aprendizagem..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Situação de Aprendizagem -->
+                <div class="card">
+                    <h3>Situação de Aprendizagem, Objetos de Conhecimento e Objetivos</h3>
+                    <div class="form-row three">
+                        <div class="form-group">
+                            <label>Situação de Aprendizagem e habilidades</label>
+                            <textarea id="situacaoAprendizagem" placeholder="..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Objetos de conhecimento</label>
+                            <textarea id="objetosConhecimento" placeholder="..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Objetivos</label>
+                            <textarea id="objetivos" placeholder="..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competências Socioemocionais -->
+                <div class="card">
+                    <h3>Competências Socioemocionais</h3>
+                    <div class="form-group">
+                        <textarea id="competenciasEmocionais" placeholder="Descreva as competências socioemocionais desenvolvidas..." style="min-height: 120px;"></textarea>
+                    </div>
+                </div>
+
+                <!-- Tema Transversal -->
+                <div class="card">
+                    <h3>Tema Transversal</h3>
+                    <div class="form-group">
+                        <textarea id="temaTrans" placeholder="Descreva o tema transversal..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Estratégias Didáticas -->
+                <div class="card">
+                    <h3>Estratégias Didáticas</h3>
+                    <div class="form-group">
+                        <label>Atividades Autodidáticas</label>
+                        <textarea id="atividadesAutodidaticas" placeholder="..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Atividades Didático-Cooperativas</label>
+                        <textarea id="atividadesCooperativas" placeholder="..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Atividades Complementares</label>
+                        <textarea id="atividadesComplementares" placeholder="..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Princípios e Premissas -->
+                <div class="card">
+                    <h3>Princípios e Premissas</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Princípios</label>
+                            <textarea id="principios" placeholder="Descreva os princípios..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Premissas</label>
+                            <textarea id="premissas" placeholder="Descreva as premissas..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Critérios de Avaliação -->
+                <div class="card">
+                    <h3>Critérios de Avaliação</h3>
+                    <div class="form-group">
+                        <textarea id="criteriosAvaliacao" placeholder="Descreva os critérios de avaliação..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Referências -->
+                <div class="card">
+                    <h3>Referências</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Para o(a) Professor(a)</label>
+                            <textarea id="referenciasProf" placeholder="Referências para o professor..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Para o(a) Estudante</label>
+                            <textarea id="referenciasEstudante" placeholder="Referências para o estudante..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assinaturas -->
+                <div class="card">
+                    <h3>Assinaturas</h3>
+                    <div class="form-row four">
+                        <div class="form-group">
+                            <label>Professor</label>
+                            <input type="text" id="professor_assinatura" placeholder="Nome">
+                        </div>
+                        <div class="form-group">
+                            <label>PAAC</label>
+                            <input type="text" id="paac" placeholder="Nome">
+                        </div>
+                        <div class="form-group">
+                            <label>CGPG</label>
+                            <input type="text" id="cgpg" placeholder="Nome">
+                        </div>
+                        <div class="form-group">
+                            <label>Diretora</label>
+                            <input type="text" id="diretora" placeholder="Nome">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <h3>Visualização PDF</h3>
+                    <p>Clique em "Exportar PDF" para baixar o documento com todos os dados preenchidos no layout original.</p>
+                    <div class="preview-box">
+                        <div class="preview-content">
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 12h6m-6 4h6m2-15H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z"/>
+                            </svg>
+                            <p>Pré-visualização do PDF</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Print Section -->
+    <div id="printableGuide" class="pdf-content">
+        <!-- Header with School Logo -->
+        <div class="pdf-header">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" alt="Cabeçalho da Escola">
+        </div>
+
+        <!-- Title -->
+        <div class="pdf-title">GUIA DE APRENDIZAGEM – PEI</div>
+
+        <!-- Header Table -->
+        <table class="pdf-table">
+            <tr>
+                <td style="width: 25%; font-weight: bold;">Professor(a):</td>
+                <td style="width: 25%;" id="pdf-professor"></td>
+                <td style="width: 25%; font-weight: bold;">Componente Curricular:</td>
+                <td style="width: 25%;" id="pdf-componente"></td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">Turma/Série:</td>
+                <td id="pdf-turma-serie"></td>
+                <td style="font-weight: bold;">Bimestre/ano:</td>
+                <td id="pdf-bimestre"></td>
+            </tr>
+        </table>
+
+        <!-- Justificativa -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Justificativa</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-justificativa"></td>
+            </tr>
+        </table>
+
+        <!-- Main Content Table -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header" style="width: 33%;">Situação de Aprendizagem e habilidades</td>
+                <td class="pdf-table-header" style="width: 33%;">Objetos de conhecimento</td>
+                <td class="pdf-table-header" style="width: 34%;">Objetivos</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-situacao"></td>
+                <td class="pdf-content-cell" id="pdf-objetos"></td>
+                <td class="pdf-content-cell" id="pdf-objetivos"></td>
+            </tr>
+        </table>
+
+        <!-- Competências Socioemocionais -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Competências Socioemocionais</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-competencias"></td>
+            </tr>
+        </table>
+
+        <!-- Tema Transversal -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Tema Transversal</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-tema"></td>
+            </tr>
+        </table>
+
+        <!-- Estratégias Didáticas -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Estratégias Didáticas</td>
+            </tr>
+        </table>
+
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Atividades Autodidáticas</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell">• <span id="pdf-autodidaticas"></span></td>
+            </tr>
+        </table>
+
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Atividades Didático-Cooperativas</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-cooperativas"></td>
+            </tr>
+        </table>
+
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Atividades Complementares</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-complementares"></td>
+            </tr>
+        </table>
+
+        <!-- Princípios e Premissas -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Princípios e Premissas</td>
+            </tr>
+            <tr>
+                <td class="pdf-table-header" style="width: 50%;">Princípios:</td>
+                <td class="pdf-table-header" style="width: 50%;">Premissas</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-principios"></td>
+                <td class="pdf-content-cell" id="pdf-premissas"></td>
+            </tr>
+        </table>
+
+        <!-- Critérios de Avaliação -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Critérios de Avaliação</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell" id="pdf-criterios"></td>
+            </tr>
+        </table>
+
+        <!-- Referências -->
+        <table class="pdf-table">
+            <tr>
+                <td class="pdf-table-header">Referências</td>
+            </tr>
+            <tr>
+                <td class="pdf-content-cell">
+                    <strong>Para o(a) Professor(a):</strong><br>
+                    <span id="pdf-ref-prof"></span><br><br>
+                    <strong>Para o(a) Estudante:</strong><br>
+                    <span id="pdf-ref-estudante"></span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Assinaturas -->
+        <table class="pdf-table" style="margin-top: 24px;">
+            <tr>
+                <td style="width: 25%; text-align: center;">
+                    <div class="pdf-signature-box">Professor:</div>
+                </td>
+                <td style="width: 25%; text-align: center;">
+                    <div class="pdf-signature-box">PAAC:</div>
+                </td>
+                <td style="width: 25%; text-align: center;">
+                    <div class="pdf-signature-box">CGPG:</div>
+                </td>
+                <td style="width: 25%; text-align: center;">
+                    <div class="pdf-signature-box">Diretora:</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        function getFormData() {
+            return {
+                professor: document.getElementById('professor').value,
+                componente: document.getElementById('componente').value,
+                turma: document.getElementById('turma').value,
+                serie: document.getElementById('serie').value,
+                bimestre: document.getElementById('bimestre').value,
+                justificativa: document.getElementById('justificativa').value,
+                situacaoAprendizagem: document.getElementById('situacaoAprendizagem').value,
+                objetosConhecimento: document.getElementById('objetosConhecimento').value,
+                objetivos: document.getElementById('objetivos').value,
+                competenciasEmocionais: document.getElementById('competenciasEmocionais').value,
+                temaTrans: document.getElementById('temaTrans').value,
+                atividadesAutodidaticas: document.getElementById('atividadesAutodidaticas').value,
+                atividadesCooperativas: document.getElementById('atividadesCooperativas').value,
+                atividadesComplementares: document.getElementById('atividadesComplementares').value,
+                principios: document.getElementById('principios').value,
+                premissas: document.getElementById('premissas').value,
+                criteriosAvaliacao: document.getElementById('criteriosAvaliacao').value,
+                referenciasProf: document.getElementById('referenciasProf').value,
+                referenciasEstudante: document.getElementById('referenciasEstudante').value,
+                professor_assinatura: document.getElementById('professor_assinatura').value,
+                paac: document.getElementById('paac').value,
+                cgpg: document.getElementById('cgpg').value,
+                diretora: document.getElementById('diretora').value
+            };
+        }
+
+        function exportPDF() {
+            const data = getFormData();
+
+            // Preencher o PDF
+            document.getElementById('pdf-professor').textContent = data.professor;
+            document.getElementById('pdf-componente').textContent = data.componente;
+            document.getElementById('pdf-turma-serie').textContent = data.turma + '/' + data.serie;
+            document.getElementById('pdf-bimestre').textContent = data.bimestre;
+            document.getElementById('pdf-justificativa').textContent = data.justificativa;
+            document.getElementById('pdf-situacao').textContent = data.situacaoAprendizagem;
+            document.getElementById('pdf-objetos').textContent = data.objetosConhecimento;
+            document.getElementById('pdf-objetivos').textContent = data.objetivos;
+            document.getElementById('pdf-competencias').textContent = data.competenciasEmocionais;
+            document.getElementById('pdf-tema').textContent = data.temaTrans;
+            document.getElementById('pdf-autodidaticas').textContent = data.atividadesAutodidaticas;
+            document.getElementById('pdf-cooperativas').textContent = data.atividadesCooperativas;
+            document.getElementById('pdf-complementares').textContent = data.atividadesComplementares;
+            document.getElementById('pdf-principios').textContent = data.principios;
+            document.getElementById('pdf-premissas').textContent = data.premissas;
+            document.getElementById('pdf-criterios').textContent = data.criteriosAvaliacao;
+            document.getElementById('pdf-ref-prof').textContent = data.referenciasProf;
+            document.getElementById('pdf-ref-estudante').textContent = data.referenciasEstudante;
+
+            // Gerar PDF
+            const element = document.getElementById('printableGuide');
+            const opt = {
+                margin: 5,
+                filename: 'guia-aprendizagem.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+
+        function limparFormulario() {
+            document.querySelectorAll('input, textarea').forEach(el => {
+                el.value = '';
+            });
+        }
+
+        // Salvar dados no localStorage automaticamente
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('change', () => {
+                localStorage.setItem(el.id, el.value);
+            });
+
+            // Restaurar dados salvos
+            const saved = localStorage.getItem(el.id);
+            if (saved) {
+                el.value = saved;
+            }
+        });
+    </script>
+</body>
+</html>
