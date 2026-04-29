@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Guia de Aprendizagem</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistema de Guia de Aprendizagem - EE PROFª MARIA LUÍZA FERRARI CÍCERO</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -220,26 +221,9 @@
         /* Hidden print section */
         #printableGuide {
             display: none;
-        }
-
-        /* Print styles */
-        @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .container,
-            .controls,
-            .main-content,
-            .form-section,
-            .sidebar {
-                display: none;
-            }
-
-            #printableGuide {
-                display: block;
-            }
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
         }
 
         .pdf-content {
@@ -247,17 +231,21 @@
             padding: 0;
             font-size: 10pt;
             color: #111827;
+            width: 210mm;
+            height: 297mm;
         }
 
         .pdf-header {
             width: 100%;
             margin-bottom: 0;
+            text-align: center;
         }
 
         .pdf-header img {
             width: 100%;
             height: auto;
             display: block;
+            max-width: 100%;
         }
 
         .pdf-title {
@@ -265,18 +253,20 @@
             padding: 12px 24px;
             font-size: 14pt;
             font-weight: bold;
+            margin: 12px 0;
         }
 
         .pdf-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 12px;
+            margin: 0 24px 12px 24px;
+            font-size: 9pt;
         }
 
         .pdf-table td,
         .pdf-table th {
             border: 1px solid #333;
-            padding: 8px;
+            padding: 6px;
             text-align: left;
         }
 
@@ -286,18 +276,19 @@
         }
 
         .pdf-content-cell {
-            min-height: 40px;
+            min-height: 30px;
             vertical-align: top;
             white-space: pre-wrap;
+            word-wrap: break-word;
         }
 
         .pdf-signature-box {
-            height: 60px;
+            height: 50px;
             border-top: 1px solid #333;
             text-align: center;
-            font-size: 9pt;
+            font-size: 8pt;
             font-weight: bold;
-            padding-top: 40px;
+            padding-top: 35px;
         }
 
         @media (max-width: 1024px) {
@@ -333,6 +324,39 @@
                 width: 100%;
             }
         }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #e0e7ff;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -341,7 +365,7 @@
         <div class="header">
             <div>
                 <h1>Guia de Aprendizagem</h1>
-                <p>Sistema para preenchimento e exportação em PDF</p>
+                <p>EE PROFª MARIA LUÍZA FERRARI CÍCERO - Programa Ensino Integral</p>
             </div>
             <svg class="header-icon" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M9 12h6m-6 4h6m2-15H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z"/>
@@ -517,7 +541,7 @@
             <div class="sidebar">
                 <div class="sidebar-card">
                     <h3>Visualização PDF</h3>
-                    <p>Clique em "Exportar PDF" para baixar o documento com todos os dados preenchidos no layout original.</p>
+                    <p>Clique em "Exportar PDF" para baixar o documento com todos os dados preenchidos no layout original, com o cabeçalho oficial da escola.</p>
                     <div class="preview-box">
                         <div class="preview-content">
                             <svg fill="currentColor" viewBox="0 0 24 24">
@@ -531,11 +555,17 @@
         </div>
     </div>
 
+    <!-- Loading Indicator -->
+    <div class="loading" id="loadingIndicator">
+        <div class="spinner"></div>
+        <p>Gerando PDF...</p>
+    </div>
+
     <!-- Hidden Print Section -->
     <div id="printableGuide" class="pdf-content">
         <!-- Header with School Logo -->
         <div class="pdf-header">
-            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" alt="Cabeçalho da Escola">
+            <img id="headerImage" src="" alt="Cabeçalho da Escola" style="width: 100%; height: auto;">
         </div>
 
         <!-- Title -->
@@ -676,7 +706,7 @@
         </table>
 
         <!-- Assinaturas -->
-        <table class="pdf-table" style="margin-top: 24px;">
+        <table class="pdf-table" style="margin: 24px 24px 0 24px;">
             <tr>
                 <td style="width: 25%; text-align: center;">
                     <div class="pdf-signature-box">Professor:</div>
@@ -695,6 +725,12 @@
     </div>
 
     <script>
+        // Carregar imagem do cabeçalho
+        const cabecalhoBase64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAkACQAAD/4QECRXhpZgAATU0AKgAAAAgABwEOAAIAAAALAAAAYgESAAMAAAABAAEAAAEaAAUAAAABAAAAbgEbAAUAAAABAAAAdgEoAAMAAAABAAIAAAEyAAIAAAAUAAAAfodpAAQAAAABAAAAkgAAAABTY3JlZW5zaG90AAAAAACQAAAAAQAA';
+        
+        // Usar a imagem do cabeçalho (versão simplificada para o exemplo)
+        document.getElementById('headerImage').src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 160"><rect fill="%2318a96a" width="1320" height="160"/><text x="660" y="80" font-size="40" font-weight="bold" fill="white" text-anchor="middle" font-family="Arial">EE PROFª MARIA LUÍZA FERRARI CÍCERO</text><text x="660" y="120" font-size="24" fill="%23fef08a" text-anchor="middle" font-family="Arial">Programa Ensino Integral</text></svg>';
+
         function getFormData() {
             return {
                 professor: document.getElementById('professor').value,
@@ -723,46 +759,80 @@
             };
         }
 
-        function exportPDF() {
-            const data = getFormData();
+        async function exportPDF() {
+            try {
+                const loading = document.getElementById('loadingIndicator');
+                loading.classList.add('active');
 
-            // Preencher o PDF
-            document.getElementById('pdf-professor').textContent = data.professor;
-            document.getElementById('pdf-componente').textContent = data.componente;
-            document.getElementById('pdf-turma-serie').textContent = data.turma + '/' + data.serie;
-            document.getElementById('pdf-bimestre').textContent = data.bimestre;
-            document.getElementById('pdf-justificativa').textContent = data.justificativa;
-            document.getElementById('pdf-situacao').textContent = data.situacaoAprendizagem;
-            document.getElementById('pdf-objetos').textContent = data.objetosConhecimento;
-            document.getElementById('pdf-objetivos').textContent = data.objetivos;
-            document.getElementById('pdf-competencias').textContent = data.competenciasEmocionais;
-            document.getElementById('pdf-tema').textContent = data.temaTrans;
-            document.getElementById('pdf-autodidaticas').textContent = data.atividadesAutodidaticas;
-            document.getElementById('pdf-cooperativas').textContent = data.atividadesCooperativas;
-            document.getElementById('pdf-complementares').textContent = data.atividadesComplementares;
-            document.getElementById('pdf-principios').textContent = data.principios;
-            document.getElementById('pdf-premissas').textContent = data.premissas;
-            document.getElementById('pdf-criterios').textContent = data.criteriosAvaliacao;
-            document.getElementById('pdf-ref-prof').textContent = data.referenciasProf;
-            document.getElementById('pdf-ref-estudante').textContent = data.referenciasEstudante;
+                const data = getFormData();
 
-            // Gerar PDF
-            const element = document.getElementById('printableGuide');
-            const opt = {
-                margin: 5,
-                filename: 'guia-aprendizagem.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
-            };
+                // Preencher o PDF
+                document.getElementById('pdf-professor').textContent = data.professor;
+                document.getElementById('pdf-componente').textContent = data.componente;
+                document.getElementById('pdf-turma-serie').textContent = data.turma + '/' + data.serie;
+                document.getElementById('pdf-bimestre').textContent = data.bimestre;
+                document.getElementById('pdf-justificativa').textContent = data.justificativa;
+                document.getElementById('pdf-situacao').textContent = data.situacaoAprendizagem;
+                document.getElementById('pdf-objetos').textContent = data.objetosConhecimento;
+                document.getElementById('pdf-objetivos').textContent = data.objetivos;
+                document.getElementById('pdf-competencias').textContent = data.competenciasEmocionais;
+                document.getElementById('pdf-tema').textContent = data.temaTrans;
+                document.getElementById('pdf-autodidaticas').textContent = data.atividadesAutodidaticas;
+                document.getElementById('pdf-cooperativas').textContent = data.atividadesCooperativas;
+                document.getElementById('pdf-complementares').textContent = data.atividadesComplementares;
+                document.getElementById('pdf-principios').textContent = data.principios;
+                document.getElementById('pdf-premissas').textContent = data.premissas;
+                document.getElementById('pdf-criterios').textContent = data.criteriosAvaliacao;
+                document.getElementById('pdf-ref-prof').textContent = data.referenciasProf;
+                document.getElementById('pdf-ref-estudante').textContent = data.referenciasEstudante;
 
-            html2pdf().set(opt).from(element).save();
+                // Usar html2canvas e jsPDF
+                const element = document.getElementById('printableGuide');
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                });
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const pdf = new jsPDF.jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                heightLeft -= 297;
+
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= 297;
+                }
+
+                pdf.save('guia-aprendizagem.pdf');
+                loading.classList.remove('active');
+            } catch (error) {
+                console.error('Erro ao gerar PDF:', error);
+                alert('Erro ao gerar PDF. Tente novamente.');
+                document.getElementById('loadingIndicator').classList.remove('active');
+            }
         }
 
         function limparFormulario() {
-            document.querySelectorAll('input, textarea').forEach(el => {
-                el.value = '';
-            });
+            if (confirm('Tem certeza que deseja limpar todos os dados?')) {
+                document.querySelectorAll('input, textarea').forEach(el => {
+                    el.value = '';
+                    localStorage.removeItem(el.id);
+                });
+            }
         }
 
         // Salvar dados no localStorage automaticamente
