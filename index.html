@@ -1,852 +1,271 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sistema de Guia de Aprendizagem - EE PROFª MARIA LUÍZA FERRARI CÍCERO</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia de Aprendizagem – PEI</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #e0f2fe 0%, #e0e7ff 100%);
-            min-height: 100vh;
-            padding: 24px;
-        }
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 11pt;
+      background: #f4f4f4;
+      color: #231F20;
+      padding: 20px;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    /* ── Page wrapper (A4 portrait) ── */
+    .page {
+      width: 21cm;
+      min-height: 29.7cm;
+      margin: 0 auto;
+      padding: 0.5cm 0.75cm 0.5cm 0.75cm;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 32px;
-        }
+    /* ── Header Image ── */
+    .header-img {
+      width: 100%;
+      display: block;
+      margin-bottom: 10px;
+    }
 
-        .header h1 {
-            font-size: 32px;
-            color: #111827;
-            margin-bottom: 8px;
-        }
+    /* ── Título ── */
+    .titulo {
+      text-align: center;
+      font-size: 12pt;
+      font-weight: bold;
+      color: #231F20;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
 
-        .header p {
-            color: #4b5563;
-            font-size: 14px;
-        }
+    /* ── Main table ── */
+    .tbl-main {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
 
-        .header-icon {
-            width: 64px;
-            height: 64px;
-            opacity: 0.2;
-            color: #2563eb;
-        }
+    .tbl-main td {
+      border: 0.75pt solid #231F20;
+      padding: 4px 6px;
+      vertical-align: top;
+      font-size: 11pt;
+      color: #231F20;
+      word-wrap: break-word;
+      outline: none;
+    }
 
-        .controls {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 32px;
-        }
+    /* Column widths */
+    col.c0 { width: 21.83%; }
+    col.c1 { width:  4.57%; }
+    col.c2 { width: 16.12%; }
+    col.c3 { width:  3.99%; }
+    col.c4 { width: 16.12%; }
+    col.c5 { width: 14.84%; }
+    col.c6 { width: 22.53%; }
 
-        button {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
+    /* Header row (yellow) */
+    .hdr {
+      background-color: #FFFFCC;
+      font-weight: bold;
+      text-align: center;
+      color: #231F20;
+      padding: 5px;
+    }
 
-        .btn-primary {
-            background-color: #2563eb;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    /* Editable areas */
+    [contenteditable="true"] {
+      min-height: 20px;
+      cursor: text;
+    }
+    [contenteditable="true"]:focus {
+      background-color: #fffde7;
+    }
 
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-        }
+    /* Specific row heights for fillable areas */
+    .cr td { min-height: 60px; height: 60px; }
+    .cr-tall td { min-height: 100px; height: 100px; }
+    .cr-small td { min-height: 30px; height: 30px; }
 
-        .btn-secondary {
-            background-color: white;
-            color: #374151;
-            border: 1px solid #d1d5db;
-        }
+    /* ── Signature table ── */
+    .tbl-sign {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      table-layout: fixed;
+    }
 
-        .btn-secondary:hover {
-            background-color: #f9fafb;
-        }
+    .tbl-sign td {
+      border: 0.75pt solid #231F20;
+      padding: 5px;
+      text-align: center;
+      font-size: 11pt;
+      height: 60px;
+      vertical-align: bottom;
+    }
 
-        .main-content {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 32px;
-        }
+    /* Print settings */
+    @media print {
+      body { background: none; padding: 0; }
+      .page { box-shadow: none; margin: 0; width: 100%; }
+      .no-print { display: none; }
+      [contenteditable="true"]:focus { background-color: transparent; }
+    }
 
-        .form-section {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .card {
-            background: white;
-            border: 2px solid #bfdbfe;
-            border-radius: 8px;
-            padding: 24px;
-        }
-
-        .card h2 {
-            font-size: 20px;
-            color: #111827;
-            margin-bottom: 16px;
-            padding-bottom: 16px;
-            border-bottom: 2px solid #bfdbfe;
-        }
-
-        .card h3 {
-            font-size: 18px;
-            color: #111827;
-            margin-bottom: 16px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 6px;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-
-        .form-group textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .form-row.three {
-            grid-template-columns: 1fr 1fr 1fr;
-        }
-
-        .form-row.four {
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-        }
-
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar-card {
-            background: white;
-            border: 2px solid #bfdbfe;
-            border-radius: 8px;
-            padding: 24px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 24px;
-        }
-
-        .sidebar-card h3 {
-            font-size: 18px;
-            color: #111827;
-            margin-bottom: 16px;
-        }
-
-        .sidebar-card p {
-            font-size: 13px;
-            color: #4b5563;
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-
-        .preview-box {
-            background: #f3f4f6;
-            border-radius: 6px;
-            padding: 16px;
-            min-height: 300px;
-            border: 2px dashed #d1d5db;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        .preview-content {
-            color: #9ca3af;
-        }
-
-        .preview-content svg {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 8px;
-            opacity: 0.5;
-        }
-
-        .preview-content p {
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        /* Hidden print section */
-        #printableGuide {
-            display: none;
-            position: absolute;
-            left: -9999px;
-            top: -9999px;
-        }
-
-        .pdf-content {
-            background: white;
-            padding: 0;
-            font-size: 10pt;
-            color: #111827;
-            width: 210mm;
-            height: 297mm;
-        }
-
-        .pdf-header {
-            width: 100%;
-            margin-bottom: 0;
-            text-align: center;
-        }
-
-        .pdf-header img {
-            width: 100%;
-            height: auto;
-            display: block;
-            max-width: 100%;
-        }
-
-        .pdf-title {
-            text-align: center;
-            padding: 12px 24px;
-            font-size: 14pt;
-            font-weight: bold;
-            margin: 12px 0;
-        }
-
-        .pdf-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 0 24px 12px 24px;
-            font-size: 9pt;
-        }
-
-        .pdf-table td,
-        .pdf-table th {
-            border: 1px solid #333;
-            padding: 6px;
-            text-align: left;
-        }
-
-        .pdf-table-header {
-            background-color: #fef08a;
-            font-weight: bold;
-        }
-
-        .pdf-content-cell {
-            min-height: 30px;
-            vertical-align: top;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .pdf-signature-box {
-            height: 50px;
-            border-top: 1px solid #333;
-            text-align: center;
-            font-size: 8pt;
-            font-weight: bold;
-            padding-top: 35px;
-        }
-
-        @media (max-width: 1024px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-
-            .sidebar {
-                display: none;
-            }
-
-            .form-row.three,
-            .form-row.four {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .controls {
-                flex-direction: column;
-            }
-
-            button {
-                width: 100%;
-            }
-        }
-
-        .loading {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            z-index: 1000;
-            text-align: center;
-        }
-
-        .loading.active {
-            display: block;
-        }
-
-        .spinner {
-            border: 4px solid #e0e7ff;
-            border-top: 4px solid #2563eb;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 16px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+    .controls {
+      max-width: 21cm;
+      margin: 0 auto 10px auto;
+      text-align: right;
+    }
+    .btn-print {
+      padding: 8px 16px;
+      background: #00796b;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    .btn-clear {
+      padding: 8px 16px;
+      background: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <div>
-                <h1>Guia de Aprendizagem</h1>
-                <p>EE PROFª MARIA LUÍZA FERRARI CÍCERO - Programa Ensino Integral</p>
-            </div>
-            <svg class="header-icon" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M9 12h6m-6 4h6m2-15H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z"/>
-            </svg>
-        </div>
 
-        <!-- Controls -->
-        <div class="controls">
-            <button class="btn-primary" onclick="exportPDF()">
-                <span>⬇️</span> Exportar PDF
-            </button>
-            <button class="btn-secondary" onclick="limparFormulario()">
-                Limpar Formulário
-            </button>
-        </div>
+  <div class="controls no-print">
+    <button class="btn-print" onclick="window.print()">Exportar para PDF / Imprimir</button>
+    <button class="btn-clear" onclick="limparCampos()">Limpar Formulário</button>
+  </div>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Form Section -->
-            <div class="form-section">
-                <!-- Informações Básicas -->
-                <div class="card">
-                    <h2>Informações Básicas</h2>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Professor(a)</label>
-                            <input type="text" id="professor" placeholder="Nome do professor">
-                        </div>
-                        <div class="form-group">
-                            <label>Componente Curricular</label>
-                            <input type="text" id="componente" placeholder="Ex: Robótica">
-                        </div>
-                    </div>
-                    <div class="form-row three">
-                        <div class="form-group">
-                            <label>Turma</label>
-                            <input type="text" id="turma" placeholder="Ex: 9B">
-                        </div>
-                        <div class="form-group">
-                            <label>Série</label>
-                            <input type="text" id="serie" placeholder="Ex: 9º ano">
-                        </div>
-                        <div class="form-group">
-                            <label>Bimestre/Ano</label>
-                            <input type="text" id="bimestre" placeholder="Ex: 1º/2024">
-                        </div>
-                    </div>
-                </div>
+  <div class="page">
+    <!-- ══ CABEÇALHO INSTITUCIONAL ══ -->
+    <img src="data:image/png;base64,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" class="header-img" alt="Cabeçalho">
 
-                <!-- Justificativa -->
-                <div class="card">
-                    <h3>Justificativa</h3>
-                    <div class="form-group">
-                        <textarea id="justificativa" placeholder="Descreva a justificativa para este guia de aprendizagem..."></textarea>
-                    </div>
-                </div>
+    <!-- ══ TÍTULO ══ -->
+    <p class="titulo">GUIA DE APRENDIZAGEM – PEI</p>
 
-                <!-- Situação de Aprendizagem -->
-                <div class="card">
-                    <h3>Situação de Aprendizagem, Objetos de Conhecimento e Objetivos</h3>
-                    <div class="form-row three">
-                        <div class="form-group">
-                            <label>Situação de Aprendizagem e habilidades</label>
-                            <textarea id="situacaoAprendizagem" placeholder="..."></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Objetos de conhecimento</label>
-                            <textarea id="objetosConhecimento" placeholder="..."></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Objetivos</label>
-                            <textarea id="objetivos" placeholder="..."></textarea>
-                        </div>
-                    </div>
-                </div>
+    <!-- ══ TABELA PRINCIPAL ══ -->
+    <table class="tbl-main">
+      <colgroup>
+        <col class="c0" /><col class="c1" /><col class="c2" />
+        <col class="c3" /><col class="c4" /><col class="c5" />
+        <col class="c6" />
+      </colgroup>
 
-                <!-- Competências Socioemocionais -->
-                <div class="card">
-                    <h3>Competências Socioemocionais</h3>
-                    <div class="form-group">
-                        <textarea id="competenciasEmocionais" placeholder="Descreva as competências socioemocionais desenvolvidas..." style="min-height: 120px;"></textarea>
-                    </div>
-                </div>
+      <!-- Identificação -->
+      <tr>
+        <td><strong>Professor(a):</strong><div contenteditable="true"></div></td>
+        <td colspan="4"><strong>Componente Curricular:</strong><div contenteditable="true"></div></td>
+        <td><strong>Turma:</strong><div contenteditable="true"></div></td>
+        <td><strong>Bimestre:</strong><div contenteditable="true"></div></td>
+      </tr>
 
-                <!-- Tema Transversal -->
-                <div class="card">
-                    <h3>Tema Transversal</h3>
-                    <div class="form-group">
-                        <textarea id="temaTrans" placeholder="Descreva o tema transversal..."></textarea>
-                    </div>
-                </div>
+      <!-- Justificativa -->
+      <tr><td colspan="7" class="hdr">Justificativa</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-                <!-- Estratégias Didáticas -->
-                <div class="card">
-                    <h3>Estratégias Didáticas</h3>
-                    <div class="form-group">
-                        <label>Atividades Autodidáticas</label>
-                        <textarea id="atividadesAutodidaticas" placeholder="..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Atividades Didático-Cooperativas</label>
-                        <textarea id="atividadesCooperativas" placeholder="..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Atividades Complementares</label>
-                        <textarea id="atividadesComplementares" placeholder="..."></textarea>
-                    </div>
-                </div>
+      <!-- Situação / Objetos / Objetivos -->
+      <tr>
+        <td colspan="2" class="hdr">Situação de Aprendizagem e habilidades</td>
+        <td class="hdr">Objetos de conhecimento</td>
+        <td colspan="4" class="hdr">Objetivos</td>
+      </tr>
+      <tr class="cr-tall">
+        <td colspan="2" contenteditable="true"></td>
+        <td contenteditable="true"></td>
+        <td colspan="4" contenteditable="true"></td>
+      </tr>
 
-                <!-- Princípios e Premissas -->
-                <div class="card">
-                    <h3>Princípios e Premissas</h3>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Princípios</label>
-                            <textarea id="principios" placeholder="Descreva os princípios..."></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Premissas</label>
-                            <textarea id="premissas" placeholder="Descreva as premissas..."></textarea>
-                        </div>
-                    </div>
-                </div>
+      <!-- Competências Socioemocionais -->
+      <tr><td colspan="7" class="hdr">Competências Socioemocionais</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-                <!-- Critérios de Avaliação -->
-                <div class="card">
-                    <h3>Critérios de Avaliação</h3>
-                    <div class="form-group">
-                        <textarea id="criteriosAvaliacao" placeholder="Descreva os critérios de avaliação..."></textarea>
-                    </div>
-                </div>
+      <!-- Tema Transversal -->
+      <tr><td colspan="7" class="hdr">Tema Transversal</td></tr>
+      <tr class="cr-small"><td colspan="7" contenteditable="true">.</td></tr>
 
-                <!-- Referências -->
-                <div class="card">
-                    <h3>Referências</h3>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Para o(a) Professor(a)</label>
-                            <textarea id="referenciasProf" placeholder="Referências para o professor..."></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Para o(a) Estudante</label>
-                            <textarea id="referenciasEstudante" placeholder="Referências para o estudante..."></textarea>
-                        </div>
-                    </div>
-                </div>
+      <!-- Estratégias Didáticas -->
+      <tr><td colspan="7" class="hdr">Estratégias Didáticas</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-                <!-- Assinaturas -->
-                <div class="card">
-                    <h3>Assinaturas</h3>
-                    <div class="form-row four">
-                        <div class="form-group">
-                            <label>Professor</label>
-                            <input type="text" id="professor_assinatura" placeholder="Nome">
-                        </div>
-                        <div class="form-group">
-                            <label>PAAC</label>
-                            <input type="text" id="paac" placeholder="Nome">
-                        </div>
-                        <div class="form-group">
-                            <label>CGPG</label>
-                            <input type="text" id="cgpg" placeholder="Nome">
-                        </div>
-                        <div class="form-group">
-                            <label>Diretora</label>
-                            <input type="text" id="diretora" placeholder="Nome">
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <!-- Atividades Autodidáticas -->
+      <tr><td colspan="7" class="hdr">Atividades Autodidáticas</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-            <!-- Sidebar -->
-            <div class="sidebar">
-                <div class="sidebar-card">
-                    <h3>Visualização PDF</h3>
-                    <p>Clique em "Exportar PDF" para baixar o documento com todos os dados preenchidos no layout original, com o cabeçalho oficial da escola.</p>
-                    <div class="preview-box">
-                        <div class="preview-content">
-                            <svg fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M9 12h6m-6 4h6m2-15H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2z"/>
-                            </svg>
-                            <p>Pré-visualização do PDF</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+      <!-- Atividades Didático-Cooperativas -->
+      <tr><td colspan="7" class="hdr">Atividades Didático- Cooperativas</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-    <!-- Loading Indicator -->
-    <div class="loading" id="loadingIndicator">
-        <div class="spinner"></div>
-        <p>Gerando PDF...</p>
-    </div>
+      <!-- Atividades Complementares -->
+      <tr><td colspan="7" class="hdr">Atividades Complementares</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-    <!-- Hidden Print Section -->
-    <div id="printableGuide" class="pdf-content">
-        <!-- Header with School Logo -->
-        <div class="pdf-header">
-            <img id="headerImage" src="" alt="Cabeçalho da Escola" style="width: 100%; height: auto;">
-        </div>
+      <!-- Princípios e Premissas -->
+      <tr><td colspan="7" class="hdr">Princípios e Premissas</td></tr>
+      <tr class="cr">
+        <td colspan="4" contenteditable="true"></td>
+        <td colspan="3" contenteditable="true"></td>
+      </tr>
 
-        <!-- Title -->
-        <div class="pdf-title">GUIA DE APRENDIZAGEM – PEI</div>
+      <!-- Critérios de Avaliação -->
+      <tr><td colspan="7" class="hdr">Critérios de Avaliação</td></tr>
+      <tr class="cr"><td colspan="7" contenteditable="true"></td></tr>
 
-        <!-- Header Table -->
-        <table class="pdf-table">
-            <tr>
-                <td style="width: 25%; font-weight: bold;">Professor(a):</td>
-                <td style="width: 25%;" id="pdf-professor"></td>
-                <td style="width: 25%; font-weight: bold;">Componente Curricular:</td>
-                <td style="width: 25%;" id="pdf-componente"></td>
-            </tr>
-            <tr>
-                <td style="font-weight: bold;">Turma/Série:</td>
-                <td id="pdf-turma-serie"></td>
-                <td style="font-weight: bold;">Bimestre/ano:</td>
-                <td id="pdf-bimestre"></td>
-            </tr>
-        </table>
+      <!-- Referências -->
+      <tr>
+        <td colspan="7">
+          <div style="text-align:center; font-weight:bold; margin-bottom:4px;">Referências</div>
+          <strong>Para o(a) Professor(a):</strong>
+          <div contenteditable="true" style="min-height:60px;"></div>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="7">
+          <strong>Para o(a) Estudante:</strong>
+          <div contenteditable="true" style="min-height:60px;"></div>
+        </td>
+      </tr>
+    </table>
 
-        <!-- Justificativa -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Justificativa</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-justificativa"></td>
-            </tr>
-        </table>
+    <!-- Assinaturas -->
+    <table class="tbl-sign">
+      <tr>
+        <td><div contenteditable="true"></div>Professor:</td>
+        <td><div contenteditable="true"></div>PAAC:</td>
+        <td><div contenteditable="true"></div>CGPG:</td>
+        <td><div contenteditable="true"></div>Diretora:</td>
+      </tr>
+    </table>
 
-        <!-- Main Content Table -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header" style="width: 33%;">Situação de Aprendizagem e habilidades</td>
-                <td class="pdf-table-header" style="width: 33%;">Objetos de conhecimento</td>
-                <td class="pdf-table-header" style="width: 34%;">Objetivos</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-situacao"></td>
-                <td class="pdf-content-cell" id="pdf-objetos"></td>
-                <td class="pdf-content-cell" id="pdf-objetivos"></td>
-            </tr>
-        </table>
-
-        <!-- Competências Socioemocionais -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Competências Socioemocionais</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-competencias"></td>
-            </tr>
-        </table>
-
-        <!-- Tema Transversal -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Tema Transversal</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-tema"></td>
-            </tr>
-        </table>
-
-        <!-- Estratégias Didáticas -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Estratégias Didáticas</td>
-            </tr>
-        </table>
-
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Atividades Autodidáticas</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell">• <span id="pdf-autodidaticas"></span></td>
-            </tr>
-        </table>
-
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Atividades Didático-Cooperativas</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-cooperativas"></td>
-            </tr>
-        </table>
-
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Atividades Complementares</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-complementares"></td>
-            </tr>
-        </table>
-
-        <!-- Princípios e Premissas -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Princípios e Premissas</td>
-            </tr>
-            <tr>
-                <td class="pdf-table-header" style="width: 50%;">Princípios:</td>
-                <td class="pdf-table-header" style="width: 50%;">Premissas</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-principios"></td>
-                <td class="pdf-content-cell" id="pdf-premissas"></td>
-            </tr>
-        </table>
-
-        <!-- Critérios de Avaliação -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Critérios de Avaliação</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell" id="pdf-criterios"></td>
-            </tr>
-        </table>
-
-        <!-- Referências -->
-        <table class="pdf-table">
-            <tr>
-                <td class="pdf-table-header">Referências</td>
-            </tr>
-            <tr>
-                <td class="pdf-content-cell">
-                    <strong>Para o(a) Professor(a):</strong><br>
-                    <span id="pdf-ref-prof"></span><br><br>
-                    <strong>Para o(a) Estudante:</strong><br>
-                    <span id="pdf-ref-estudante"></span>
-                </td>
-            </tr>
-        </table>
-
-        <!-- Assinaturas -->
-        <table class="pdf-table" style="margin: 24px 24px 0 24px;">
-            <tr>
-                <td style="width: 25%; text-align: center;">
-                    <div class="pdf-signature-box">Professor:</div>
-                </td>
-                <td style="width: 25%; text-align: center;">
-                    <div class="pdf-signature-box">PAAC:</div>
-                </td>
-                <td style="width: 25%; text-align: center;">
-                    <div class="pdf-signature-box">CGPG:</div>
-                </td>
-                <td style="width: 25%; text-align: center;">
-                    <div class="pdf-signature-box">Diretora:</div>
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    <script>
-        // Carregar imagem do cabeçalho
-        const cabecalhoBase64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAkACQAAD/4QECRXhpZgAATU0AKgAAAAgABwEOAAIAAAALAAAAYgESAAMAAAABAAEAAAEaAAUAAAABAAAAbgEbAAUAAAABAAAAdgEoAAMAAAABAAIAAAEyAAIAAAAUAAAAfodpAAQAAAABAAAAkgAAAABTY3JlZW5zaG90AAAAAACQAAAAAQAA';
-        
-        // Usar a imagem do cabeçalho (versão simplificada para o exemplo)
-        document.getElementById('headerImage').src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 160"><rect fill="%2318a96a" width="1320" height="160"/><text x="660" y="80" font-size="40" font-weight="bold" fill="white" text-anchor="middle" font-family="Arial">EE PROFª MARIA LUÍZA FERRARI CÍCERO</text><text x="660" y="120" font-size="24" fill="%23fef08a" text-anchor="middle" font-family="Arial">Programa Ensino Integral</text></svg>';
-
-        function getFormData() {
-            return {
-                professor: document.getElementById('professor').value,
-                componente: document.getElementById('componente').value,
-                turma: document.getElementById('turma').value,
-                serie: document.getElementById('serie').value,
-                bimestre: document.getElementById('bimestre').value,
-                justificativa: document.getElementById('justificativa').value,
-                situacaoAprendizagem: document.getElementById('situacaoAprendizagem').value,
-                objetosConhecimento: document.getElementById('objetosConhecimento').value,
-                objetivos: document.getElementById('objetivos').value,
-                competenciasEmocionais: document.getElementById('competenciasEmocionais').value,
-                temaTrans: document.getElementById('temaTrans').value,
-                atividadesAutodidaticas: document.getElementById('atividadesAutodidaticas').value,
-                atividadesCooperativas: document.getElementById('atividadesCooperativas').value,
-                atividadesComplementares: document.getElementById('atividadesComplementares').value,
-                principios: document.getElementById('principios').value,
-                premissas: document.getElementById('premissas').value,
-                criteriosAvaliacao: document.getElementById('criteriosAvaliacao').value,
-                referenciasProf: document.getElementById('referenciasProf').value,
-                referenciasEstudante: document.getElementById('referenciasEstudante').value,
-                professor_assinatura: document.getElementById('professor_assinatura').value,
-                paac: document.getElementById('paac').value,
-                cgpg: document.getElementById('cgpg').value,
-                diretora: document.getElementById('diretora').value
-            };
-        }
-
-        async function exportPDF() {
-            try {
-                const loading = document.getElementById('loadingIndicator');
-                loading.classList.add('active');
-
-                const data = getFormData();
-
-                // Preencher o PDF
-                document.getElementById('pdf-professor').textContent = data.professor;
-                document.getElementById('pdf-componente').textContent = data.componente;
-                document.getElementById('pdf-turma-serie').textContent = data.turma + '/' + data.serie;
-                document.getElementById('pdf-bimestre').textContent = data.bimestre;
-                document.getElementById('pdf-justificativa').textContent = data.justificativa;
-                document.getElementById('pdf-situacao').textContent = data.situacaoAprendizagem;
-                document.getElementById('pdf-objetos').textContent = data.objetosConhecimento;
-                document.getElementById('pdf-objetivos').textContent = data.objetivos;
-                document.getElementById('pdf-competencias').textContent = data.competenciasEmocionais;
-                document.getElementById('pdf-tema').textContent = data.temaTrans;
-                document.getElementById('pdf-autodidaticas').textContent = data.atividadesAutodidaticas;
-                document.getElementById('pdf-cooperativas').textContent = data.atividadesCooperativas;
-                document.getElementById('pdf-complementares').textContent = data.atividadesComplementares;
-                document.getElementById('pdf-principios').textContent = data.principios;
-                document.getElementById('pdf-premissas').textContent = data.premissas;
-                document.getElementById('pdf-criterios').textContent = data.criteriosAvaliacao;
-                document.getElementById('pdf-ref-prof').textContent = data.referenciasProf;
-                document.getElementById('pdf-ref-estudante').textContent = data.referenciasEstudante;
-
-                // Usar html2canvas e jsPDF
-                const element = document.getElementById('printableGuide');
-                const canvas = await html2canvas(element, {
-                    scale: 2,
-                    useCORS: true,
-                    logging: false,
-                    backgroundColor: '#ffffff'
-                });
-
-                const imgData = canvas.toDataURL('image/jpeg', 0.95);
-                const pdf = new jsPDF.jsPDF({
-                    orientation: 'portrait',
-                    unit: 'mm',
-                    format: 'a4'
-                });
-
-                const imgWidth = 210;
-                const imgHeight = (canvas.height * imgWidth) / canvas.width;
-                let heightLeft = imgHeight;
-                let position = 0;
-
-                pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-                heightLeft -= 297;
-
-                while (heightLeft >= 0) {
-                    position = heightLeft - imgHeight;
-                    pdf.addPage();
-                    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-                    heightLeft -= 297;
-                }
-
-                pdf.save('guia-aprendizagem.pdf');
-                loading.classList.remove('active');
-            } catch (error) {
-                console.error('Erro ao gerar PDF:', error);
-                alert('Erro ao gerar PDF. Tente novamente.');
-                document.getElementById('loadingIndicator').classList.remove('active');
-            }
-        }
-
-        function limparFormulario() {
-            if (confirm('Tem certeza que deseja limpar todos os dados?')) {
-                document.querySelectorAll('input, textarea').forEach(el => {
-                    el.value = '';
-                    localStorage.removeItem(el.id);
-                });
-            }
-        }
-
-        // Salvar dados no localStorage automaticamente
-        document.querySelectorAll('input, textarea').forEach(el => {
-            el.addEventListener('change', () => {
-                localStorage.setItem(el.id, el.value);
-            });
-
-            // Restaurar dados salvos
-            const saved = localStorage.getItem(el.id);
-            if (saved) {
-                el.value = saved;
-            }
+  </div>
+  <script>
+    function limparCampos() {
+      if (confirm("Tem certeza que deseja limpar todos os campos preenchidos?")) {
+        const campos = document.querySelectorAll('[contenteditable="true"]');
+        campos.forEach(campo => {
+          // Mantém o ponto na seção de Tema Transversal
+          if (campo.closest('.dot-row')) {
+            campo.innerText = ".";
+          } else {
+            campo.innerText = "";
+          }
         });
-    </script>
+      }
+    }
+  </script>
 </body>
 </html>
